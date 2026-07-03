@@ -23,7 +23,7 @@ public abstract class BundleMouseActionsMixin {
 
     @WrapOperation(method = "onMouseScrolled", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/ScrollWheelHandler;getNextScrollWheelSelection(DII)I"))
     private int changeScrollBehavior(double scrollAmountDouble, int selectedIndex, int size, Operation<Integer> original, @Local Vector2i scrollOffset, @Local(ordinal = 2) int scrollAmount) {
-        BundlesBeyondConfig config = BundlesBeyondConfig.instance();
+        BundlesBeyondConfig config = BundlesBeyondConfig.config();
         if (!BundlesBeyond.isModEnabled()) {
             return original.call(scrollAmountDouble, selectedIndex, size);
         }

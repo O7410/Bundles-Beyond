@@ -3,8 +3,7 @@ package o7410.bundlesbeyond;
 //? if fabric {
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-//~ if >=26.1 KeyBinding -> KeyMapping
-//~ if >=26.1 keybinding -> keymapping
+//~ if >=26.1 keybinding -> keymapping, KeyBinding -> KeyMapping
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 //?}
 //? if neoforge {
@@ -59,7 +58,7 @@ public class BundlesBeyond/*? if fabric {*/ implements ClientModInitializer/*?}*
     );
 
     public static boolean isModEnabled() {
-        return BundlesBeyondConfig.instance().modEnabledState.isEnabled();
+        return BundlesBeyondConfig.config().modEnabledState.isEnabled();
     }
 
     //? if fabric {

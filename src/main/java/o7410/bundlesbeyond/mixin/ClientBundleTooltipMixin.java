@@ -19,12 +19,13 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import o7410.bundlesbeyond.BundleTooltipAdditions;
 import o7410.bundlesbeyond.BundlesBeyond;
-import o7410.bundlesbeyond.BundlesBeyondConfig;
 import org.apache.commons.lang3.math.Fraction;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import static o7410.bundlesbeyond.BundlesBeyondConfig.config;
 
 @Mixin(ClientBundleTooltip.class)
 public abstract class ClientBundleTooltipMixin {
@@ -77,9 +78,9 @@ public abstract class ClientBundleTooltipMixin {
     @ModifyConstant(method = "extractBundleWithItemsTooltip", constant = @Constant(intValue = 96))
     private int modifyRightAlignmentForItems(int constant) {
         if (!BundlesBeyond.isModEnabled()) return constant;
-        if (BundlesBeyondConfig.instance().reverseView) {
+        if (config().reverseView) {
             // x: replace the addition that gets the right from the left by a subtraction by slotSize to account for the index starting with 1
-            return -BundlesBeyondConfig.instance().slotSize;
+            return -config().slotSize;
         } else {
             // add this width to the left to get the right
             return BundleTooltipAdditions.getModifiedBundleTooltipColumnsPixels(this.contents.size());
@@ -90,11 +91,11 @@ public abstract class ClientBundleTooltipMixin {
     @ModifyConstant(method = "extractBundleWithItemsTooltip", constant = @Constant(intValue = 24))
     private int modifySlotSizeSlotPosition(int constant) {
         if (!BundlesBeyond.isModEnabled()) return constant;
-        if (!BundlesBeyondConfig.instance().reverseView) {
-            return BundlesBeyondConfig.instance().slotSize;
+        if (!config().reverseView) {
+            return config().slotSize;
         } else {
             // change '... - slotSize * number' to an addition by negating the slotSize
-            return -BundlesBeyondConfig.instance().slotSize;
+            return -config().slotSize;
         }
     }
 
@@ -109,7 +110,7 @@ public abstract class ClientBundleTooltipMixin {
     )
     private int modifySlotSizeStartPosition(int original) {
         if (!BundlesBeyond.isModEnabled()) return original;
-        if (BundlesBeyondConfig.instance().reverseView) {
+        if (config().reverseView) {
             // y: replace the addition that gets the bottom from the top by a subtraction by slotSize to account for the index starting with 1
             return 1;
         } else {
@@ -195,7 +196,7 @@ public abstract class ClientBundleTooltipMixin {
     @ModifyConstant(method = "itemGridHeight", constant = @Constant(intValue = 24))
     private int changeRowHeight(int constant) {
         if (!BundlesBeyond.isModEnabled()) return constant;
-        return BundlesBeyondConfig.instance().slotSize;
+        return config().slotSize;
     }
 
     //~ if >=26.1 render -> extract
@@ -205,7 +206,7 @@ public abstract class ClientBundleTooltipMixin {
         //? if =1.21.3 {
         /*return BundlesBeyondConfig.instance().slotSize;
         *///?} else {
-        if (BundlesBeyondConfig.instance().containerSlots) return BundlesBeyondConfig.instance().slotSize;
+        if (config().containerSlots) return config().slotSize;
         return constant;
         //?}
     }
@@ -215,12 +216,12 @@ public abstract class ClientBundleTooltipMixin {
     @WrapOperation(method = "extractSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
     private void fractionalSlotOffset(GuiGraphicsExtractor instance, RenderPipeline render,
                                       Identifier location, int x, int y, int width, int height, Operation<Void> original) {
-        if (!BundlesBeyond.isModEnabled() || BundlesBeyondConfig.instance().containerSlots) {
+        if (!BundlesBeyond.isModEnabled() || config().containerSlots) {
             original.call(instance, render, location, x, y, width, height);
             return;
         }
         instance.pose().pushMatrix();
-        float offset = (BundlesBeyondConfig.instance().slotSize - 24) / 2f;
+        float offset = (config().slotSize - 24) / 2f;
         //$ translate instance offset offset
         instance.pose().translate(offset, offset);
         original.call(instance, render, location, x, y, width, height);
@@ -234,7 +235,7 @@ public abstract class ClientBundleTooltipMixin {
     private void fractionalItemOffset(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor graphics) {
         if (!BundlesBeyond.isModEnabled()) return;
         graphics.pose().pushMatrix();
-        float offset = (BundlesBeyondConfig.instance().slotSize - 16) / 2f;
+        float offset = (config().slotSize - 16) / 2f;
         //$ translate graphics offset offset
         graphics.pose().translate(offset, offset);
     }
@@ -271,7 +272,7 @@ public abstract class ClientBundleTooltipMixin {
             )
     )
     private Identifier changeSlotBackground(Identifier original) {
-        if (!BundlesBeyond.isModEnabled() || !BundlesBeyondConfig.instance().containerSlots) return original;
+        if (!BundlesBeyond.isModEnabled() || !config().containerSlots) return original;
         return SLOT_BACKGROUND_SPRITE;
     }
 
@@ -286,7 +287,7 @@ public abstract class ClientBundleTooltipMixin {
     )
     private void changeSlotHighlightBack(GuiGraphicsExtractor instance, RenderPipeline render,
                                          Identifier location, int x, int y, int width, int height, Operation<Void> original) {
-        if (!BundlesBeyond.isModEnabled() || !BundlesBeyondConfig.instance().containerSlots) {
+        if (!BundlesBeyond.isModEnabled() || !config().containerSlots) {
             original.call(instance, render, location, x, y, width, height);
             return;
         }
@@ -305,7 +306,7 @@ public abstract class ClientBundleTooltipMixin {
     )
     private void changeSlotHighlightFront(GuiGraphicsExtractor instance, RenderPipeline render,
                                           Identifier location, int x, int y, int width, int height, Operation<Void> original) {
-        if (!BundlesBeyond.isModEnabled() || !BundlesBeyondConfig.instance().containerSlots) {
+        if (!BundlesBeyond.isModEnabled() || !config().containerSlots) {
             original.call(instance, render, location, x, y, width, height);
             return;
         }
@@ -315,11 +316,11 @@ public abstract class ClientBundleTooltipMixin {
     @Unique
     private static void bundlesbeyond$renderHighlight(GuiGraphicsExtractor instance, RenderPipeline render,
                                                       Identifier sprite, int x, int y, Operation<Void> original) {
-        float offset = BundlesBeyondConfig.instance().slotSize / 6f;
+        float offset = config().slotSize / 6f;
         instance.pose().pushMatrix();
         //$ translate instance 'x - offset' 'y - offset'
         instance.pose().translate(x - offset, y - offset);
-        float scaleFactor = BundlesBeyondConfig.instance().slotSize / 18f;
+        float scaleFactor = config().slotSize / 18f;
         //? if >=26.1 {
         instance.pose().scale(scaleFactor, scaleFactor);
         //?} else if >=1.21.8 {

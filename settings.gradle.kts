@@ -5,12 +5,12 @@ pluginManagement {
         maven("https://maven.fabricmc.net/")
         maven("https://maven.minecraftforge.net")
         maven("https://maven.architectury.dev")
-        maven("https://maven.kikugie.dev/releases") { name = "KikuGie Releases" }
+        maven("https://maven.kikugie.dev/snapshots") { name = "KikuGie Snapshots" }
     }
 }
 
 plugins {
-    id("dev.kikugie.stonecutter") version "0.9.4"
+    id("dev.kikugie.stonecutter") version "0.10-alpha.3"
 }
 
 val versions = listOf("1.21.3", "1.21.4", "1.21.8", "1.21.10", "1.21.11", "26.1", "26.2")

@@ -4,7 +4,7 @@ import org.gradle.jvm.tasks.Jar
 plugins {
     `maven-publish`
     id("loom-plugin-chooser")
-    id("me.modmuss50.mod-publish-plugin") version "2.0.1"
+    id("me.modmuss50.mod-publish-plugin") version "2.1.1"
 }
 
 repositories {
@@ -44,6 +44,11 @@ stonecutter {
         string(current.parsed >= "26.1") {
             replace("GuiGraphics", "GuiGraphicsExtractor")
             replace("ClickType", "ContainerInput")
+        }
+
+        string(loaderName == "fabric") {
+            replace("net.minecraft.commands.CommandSourceStack", "net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource")
+            replace("CommandSourceStack", "FabricClientCommandSource")
         }
     }
 }
@@ -111,6 +116,7 @@ dependencies {
         }
     }
     if (obfuscated) {
+        @Suppress("UnstableApiUsage")
         mappings(loom.layered {
             officialMojangMappings()
             parchment("org.parchmentmc.data:parchment-$mcVersion:${verProp("parchment")}@zip")
@@ -211,7 +217,8 @@ publishMods {
 
     modrinth {
         accessToken = providers.environmentVariable("MODRINTH_API_KEY")
-        projectId = "VhUy58Cq"
+//        projectId = "VhUy58Cq"
+        projectId = "h3wpcTOo"
         displayName = "Bundles Beyond ${version.get()}"
         minecraftVersions.addAll(getMinecraftVersionsForModrinth())
 

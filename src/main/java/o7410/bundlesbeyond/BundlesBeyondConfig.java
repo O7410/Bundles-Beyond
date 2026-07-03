@@ -38,21 +38,39 @@ public class BundlesBeyondConfig {
                     DataResult.error(() -> "slotSize must be between 18 and 24, found " + integer),
             Function.identity()
     );
-    private static final Codec<BundlesBeyondConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            ScrollMode.CODEC.fieldOf("scrollMode").orElse(ScrollMode.VANILLA).forGetter(config -> config.scrollMode),
-            ModEnabledState.CODEC.fieldOf("modEnabledState").orElse(ModEnabledState.ON).forGetter(config -> config.modEnabledState),
-            BUNDLE_SLOT_SIZE_CODEC.fieldOf("slotSize").orElse(24).forGetter(config -> config.slotSize),
-            Codec.BOOL.fieldOf("containerSlots").orElse(false).forGetter(config -> config.containerSlots),
-            Codec.BOOL.fieldOf("reverseView").orElse(false).forGetter(config -> config.reverseView)
-    ).apply(instance, (scrollMode, modEnabledState, slotSize, containerSlots, reverseView) -> {
-        BundlesBeyondConfig config = new BundlesBeyondConfig();
-        config.scrollMode = scrollMode;
-        config.modEnabledState = modEnabledState;
-        config.slotSize = slotSize;
-        config.containerSlots = containerSlots;
-        config.reverseView = reverseView;
-        return config;
-    }));
+    private static final Codec<BundlesBeyondConfig> CODEC = RecordCodecBuilder.create(instance -> {
+        BundlesBeyondConfig defaults = new BundlesBeyondConfig();
+        return instance.group(
+                ScrollMode.CODEC.optionalFieldOf("scrollMode", defaults.scrollMode).forGetter(config -> config.scrollMode),
+                ModEnabledState.CODEC.optionalFieldOf("modEnabledState", defaults.modEnabledState).forGetter(config -> config.modEnabledState),
+                BUNDLE_SLOT_SIZE_CODEC.optionalFieldOf("slotSize", defaults.slotSize).forGetter(config -> config.slotSize),
+                Codec.BOOL.optionalFieldOf("containerSlots", defaults.containerSlots).forGetter(config -> config.containerSlots),
+                Codec.BOOL.optionalFieldOf("reverseView", defaults.containerSlots).forGetter(config -> config.reverseView),
+                Codec.BOOL.optionalFieldOf("useMovementKeys", defaults.useMovementKeys).forGetter(config -> config.useMovementKeys),
+                Codec.BOOL.optionalFieldOf("useArrowKeys", defaults.useArrowKeys).forGetter(config -> config.useArrowKeys),
+                Codec.BOOL.optionalFieldOf("useSpace", defaults.useSpace).forGetter(config -> config.useSpace)
+        ).apply(instance, (
+                scrollMode,
+                modEnabledState,
+                slotSize,
+                containerSlots,
+                reverseView,
+                useMovementKeys,
+                useArrowKeys,
+                useSpace
+        ) -> {
+            BundlesBeyondConfig config = new BundlesBeyondConfig();
+            config.scrollMode = scrollMode;
+            config.modEnabledState = modEnabledState;
+            config.slotSize = slotSize;
+            config.containerSlots = containerSlots;
+            config.reverseView = reverseView;
+            config.useMovementKeys = useMovementKeys;
+            config.useArrowKeys = useArrowKeys;
+            config.useSpace = useSpace;
+            return config;
+        });
+    });
 
     private static BundlesBeyondConfig instance = new BundlesBeyondConfig();
 
@@ -61,8 +79,11 @@ public class BundlesBeyondConfig {
     public int slotSize = 24;
     public boolean containerSlots = false;
     public boolean reverseView = false;
+    public boolean useMovementKeys = true;
+    public boolean useArrowKeys = true;
+    public boolean useSpace = true;
 
-    public static BundlesBeyondConfig instance() {
+    public static BundlesBeyondConfig config() {
         return instance;
     }
 

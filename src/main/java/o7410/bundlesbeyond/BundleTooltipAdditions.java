@@ -15,6 +15,8 @@ import net.minecraft.world.item.ItemStack;
 import o7410.bundlesbeyond.mixin.AbstractContainerScreenAccessor;
 import org.lwjgl.glfw.GLFW;
 
+import static o7410.bundlesbeyond.BundlesBeyondConfig.config;
+
 public class BundleTooltipAdditions {
 
     public static boolean handleKeybindsInBundleGui(Slot slot, int keyCode) {
@@ -22,7 +24,7 @@ public class BundleTooltipAdditions {
         Minecraft client = Minecraft.getInstance();
         LocalPlayer player = client.player;
         if (player == null) return false;
-        BundlesBeyondConfig config = BundlesBeyondConfig.instance();
+        BundlesBeyondConfig config = config();
         if (config.modEnabledState != ModEnabledState.HOLD_KEY && keyCode == BundlesBeyond.getKeyCode(BundlesBeyond.MOD_ENABLED_KEY)) {
             config.modEnabledState = config.modEnabledState == ModEnabledState.ON ? ModEnabledState.OFF : ModEnabledState.ON;
             BundlesBeyondConfig.save();
@@ -113,8 +115,8 @@ public class BundleTooltipAdditions {
     }
 
     public static int offsetVertical(int size, int width, int height, int selectedIndex, int offset) {
-        if (BundlesBeyondConfig.instance().reverseView) offset = -offset;
-        int defaultSelectedIndex = BundlesBeyondConfig.instance().reverseView ? size - 1 : 0;
+        if (config().reverseView) offset = -offset;
+        int defaultSelectedIndex = config().reverseView ? size - 1 : 0;
 
         if (height == 1) {
             return selectedIndex == -1 ? defaultSelectedIndex : -1;
@@ -157,7 +159,7 @@ public class BundleTooltipAdditions {
             return selectedIndex == -1 ? 0 : -1;
         }
 
-        if (BundlesBeyondConfig.instance().reverseView) {
+        if (config().reverseView) {
             if (selectedIndex == -1) {
                 selectedIndex = size - 1;
                 if (offset > 0) return selectedIndex;
@@ -200,7 +202,7 @@ public class BundleTooltipAdditions {
     }
 
     public static int getModifiedBundleTooltipColumnsPixels(int size) {
-        return getModifiedBundleTooltipColumns(size) * BundlesBeyondConfig.instance().slotSize;
+        return getModifiedBundleTooltipColumns(size) * config().slotSize;
     }
 
     public static int getModifiedBundleTooltipRows(int size, int columns) {

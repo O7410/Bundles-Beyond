@@ -25,6 +25,8 @@ import o7410.bundlesbeyond.mixin.AbstractSliderButtonAccessor;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
+import static o7410.bundlesbeyond.BundlesBeyondConfig.config;
+
 public class BundlesBeyondConfigScreen extends Screen {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(BundlesBeyond.MOD_ID, "textures/gui/config.png");
     private static final int BACKGROUND_WIDTH = 222;
@@ -104,7 +106,7 @@ public class BundlesBeyondConfigScreen extends Screen {
 
         this.addRenderableWidget(
                 new SlotSizeSlider((this.width - BACKGROUND_WIDTH) / 2 + 9, (this.height - BACKGROUND_HEIGHT) / 2 + 63,
-                        204, 20, BundlesBeyondConfig.instance().slotSize));
+                        204, 20, config().slotSize));
 
         addReverseViewButton();
         addContainerSlotsButton();
@@ -113,9 +115,9 @@ public class BundlesBeyondConfigScreen extends Screen {
     }
 
     private void addReverseViewButton() {
-        Supplier<Component> labelSupplier = () -> Component.literal("Reverse View: " + (BundlesBeyondConfig.instance().reverseView ? "ON" : "OFF"));
+        Supplier<Component> labelSupplier = () -> Component.literal("Reverse View: " + (config().reverseView ? "ON" : "OFF"));
         Button.OnPress onPress = button -> {
-            BundlesBeyondConfig.instance().reverseView = !BundlesBeyondConfig.instance().reverseView;
+            config().reverseView = !config().reverseView;
             button.setMessage(labelSupplier.get());
             BundlesBeyondConfig.save();
         };
@@ -126,9 +128,9 @@ public class BundlesBeyondConfigScreen extends Screen {
     }
 
     private void addContainerSlotsButton() {
-        Supplier<Component> labelSupplier = () -> Component.literal("Container Slots: " + (BundlesBeyondConfig.instance().containerSlots ? "ON" : "OFF"));
+        Supplier<Component> labelSupplier = () -> Component.literal("Container Slots: " + (config().containerSlots ? "ON" : "OFF"));
         Button.OnPress onPress = button -> {
-            BundlesBeyondConfig.instance().containerSlots = !BundlesBeyondConfig.instance().containerSlots;
+            config().containerSlots = !config().containerSlots;
             button.setMessage(labelSupplier.get());
             BundlesBeyondConfig.save();
         };
@@ -240,7 +242,7 @@ public class BundlesBeyondConfigScreen extends Screen {
     }
 
     private void updateButtons() {
-        BundlesBeyondConfig config = BundlesBeyondConfig.instance();
+        BundlesBeyondConfig config = config();
 
         for (ModEnabledStateButton modEnabledStateButton : modEnabledStateButtons) {
             modEnabledStateButton.active = config.modEnabledState != modEnabledStateButton.modEnabledState;
@@ -256,7 +258,7 @@ public class BundlesBeyondConfigScreen extends Screen {
 
         public ScrollModeButton(ScrollMode scrollMode, int x, int y, int width, int height) {
             super(x, y, width, height, scrollMode.getShortNameComponent(), button -> {
-                BundlesBeyondConfig.instance().scrollMode = scrollMode;
+                config().scrollMode = scrollMode;
                 save();
                 updateButtons();
             }, DEFAULT_NARRATION);
@@ -270,7 +272,7 @@ public class BundlesBeyondConfigScreen extends Screen {
 
         public ModEnabledStateButton(ModEnabledState modEnabledState, int x, int y, int width, int height) {
             super(x, y, width, height, modEnabledState.getShortNameComponent(), button -> {
-                BundlesBeyondConfig.instance().modEnabledState = modEnabledState;
+                config().modEnabledState = modEnabledState;
                 save();
                 updateButtons();
             }, DEFAULT_NARRATION);
@@ -306,7 +308,7 @@ public class BundlesBeyondConfigScreen extends Screen {
         @Override
         protected void applyValue() {
             int slotSize = calculateSlotSize();
-            BundlesBeyondConfig config = BundlesBeyondConfig.instance();
+            BundlesBeyondConfig config = config();
             if (config.slotSize != slotSize) {
                 config.slotSize = slotSize;
                 save();
