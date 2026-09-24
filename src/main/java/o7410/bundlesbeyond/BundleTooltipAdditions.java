@@ -1,5 +1,6 @@
 package o7410.bundlesbeyond;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -13,7 +14,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.ItemStack;
 import o7410.bundlesbeyond.mixin.AbstractContainerScreenAccessor;
-import org.lwjgl.glfw.GLFW;
+/*? if <26.3 {*//*import org.lwjgl.glfw.GLFW;*//*?}*/
 
 import static o7410.bundlesbeyond.BundlesBeyondConfig.config;
 
@@ -28,8 +29,7 @@ public class BundleTooltipAdditions {
         if (config.modEnabledState != ModEnabledState.HOLD_KEY && keyCode == BundlesBeyond.getKeyCode(BundlesBeyond.MOD_ENABLED_KEY)) {
             config.modEnabledState = config.modEnabledState == ModEnabledState.ON ? ModEnabledState.OFF : ModEnabledState.ON;
             BundlesBeyondConfig.save();
-            //$ display_actionbar 'Component.literal("Bundles Beyond " + (config.modEnabledState == ModEnabledState.ON ? "enabled" : "disabled"))'
-            player.sendOverlayMessage(Component.literal("Bundles Beyond " + (config.modEnabledState == ModEnabledState.ON ? "enabled" : "disabled")));
+            BundlesBeyond.displayActionbar(player, Component.literal("Bundles Beyond " + (config.modEnabledState == ModEnabledState.ON ? "enabled" : "disabled")));
             //~ if >=26.1 getSelectedItem -> getSelectedItemIndex
             int selectedIndex = BundleItem.getSelectedItemIndex(stack);
             if (config.modEnabledState == ModEnabledState.ON) return true;
@@ -41,8 +41,7 @@ public class BundleTooltipAdditions {
             }
             return true;
         }
-
-        if (keyCode == GLFW.GLFW_KEY_SPACE) {
+        if (config.useSpace && keyCode == InputConstants.KEY_SPACE) {
             //~ if >=26.2 screen -> 'gui.screen()'
             if (client.gui.screen() instanceof AbstractContainerScreen<?> handledScreen) {
                 AbstractContainerMenu currentScreenHandler = player.containerMenu;
@@ -56,21 +55,19 @@ public class BundleTooltipAdditions {
         if (!BundlesBeyond.isModEnabled()) return false;
 
         switch (keyCode) {
-            case GLFW.GLFW_KEY_EQUAL, GLFW.GLFW_KEY_KP_ADD -> {
+            case InputConstants.KEY_EQUALS, InputConstants.KEY_ADD -> {
                 if (config.slotSize < 24) {
-                    config.slotSize++;
+                    config.slotSize += 2;
                     String message = "Slot size is now: " + config.slotSize + (config.slotSize == 24 ? " (Vanilla)" : "");
-                    //$ display_actionbar 'Component.literal(message)'
-                    player.sendOverlayMessage(Component.literal(message));
+                    BundlesBeyond.displayActionbar(player, Component.literal(message));
                     BundlesBeyondConfig.save();
                 }
             }
-            case GLFW.GLFW_KEY_MINUS, GLFW.GLFW_KEY_KP_SUBTRACT -> {
+            case InputConstants.KEY_MINUS, /*? if <26.3 {*//*GLFW.GLFW_KEY_KP_SUBTRACT *//*?} else {*/333/*?}*/ -> {
                 if (config.slotSize > 18) {
-                    config.slotSize--;
+                    config.slotSize -= 2;
                     String message = "Slot size is now: " + config.slotSize + (config.slotSize == 24 ? " (Vanilla)" : "");
-                    //$ display_actionbar 'Component.literal(message)'
-                    player.sendOverlayMessage(Component.literal(message));
+                    BundlesBeyond.displayActionbar(player, Component.literal(message));
                     BundlesBeyondConfig.save();
                 }
             }
@@ -80,8 +77,7 @@ public class BundleTooltipAdditions {
                 keyCode == BundlesBeyond.getKeyCode(BundlesBeyond.SCROLL_AXIS_KEY)) {
             config.scrollMode = config.scrollMode == ScrollMode.HORIZONTAL ? ScrollMode.VERTICAL : ScrollMode.HORIZONTAL;
             BundlesBeyondConfig.save();
-            //$ display_actionbar 'Component.literal("Now scrolling " + (config.scrollMode == ScrollMode.HORIZONTAL ? "horizontally" : "vertically"))'
-            player.sendOverlayMessage(Component.literal("Now scrolling " + (config.scrollMode == ScrollMode.HORIZONTAL ? "horizontally" : "vertically")));
+            BundlesBeyond.displayActionbar(player, Component.literal("Now scrolling " + (config.scrollMode == ScrollMode.HORIZONTAL ? "horizontally" : "vertically")));
             return true;
         }
 
@@ -96,10 +92,10 @@ public class BundleTooltipAdditions {
         int leftCode = BundlesBeyond.getKeyCode(gameOptions.keyLeft);
         int backCode = BundlesBeyond.getKeyCode(gameOptions.keyDown);
         int rightCode = BundlesBeyond.getKeyCode(gameOptions.keyRight);
-        boolean isUp = keyCode == forwardCode || keyCode == GLFW.GLFW_KEY_UP;
-        boolean isDown = keyCode == backCode || keyCode == GLFW.GLFW_KEY_DOWN;
-        boolean isLeft = keyCode == leftCode || keyCode == GLFW.GLFW_KEY_LEFT;
-        boolean isRight = keyCode == rightCode || keyCode == GLFW.GLFW_KEY_RIGHT;
+        boolean isUp = (keyCode == forwardCode && config.useMovementKeys) || (keyCode == InputConstants.KEY_UP && config.useArrowKeys);
+        boolean isDown = (keyCode == backCode && config.useMovementKeys) || (keyCode == InputConstants.KEY_DOWN && config.useArrowKeys);
+        boolean isLeft = (keyCode == leftCode && config.useMovementKeys) || (keyCode == InputConstants.KEY_LEFT && config.useArrowKeys);
+        boolean isRight = (keyCode == rightCode && config.useMovementKeys) || (keyCode == InputConstants.KEY_RIGHT && config.useArrowKeys);
         if (isUp || isDown) {
             selectedIndex = BundleTooltipAdditions.offsetVertical(size, width, height, selectedIndex, isDown ? 1 : -1);
         } else if (isLeft || isRight) {

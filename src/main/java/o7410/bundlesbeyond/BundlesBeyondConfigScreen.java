@@ -1,6 +1,7 @@
 package o7410.bundlesbeyond;
 
 import com.google.common.base.Supplier;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -9,28 +10,29 @@ import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 //? if <1.21.10 {
-/*import net.minecraft.client.gui.navigation.CommonInputs;
- *///?} else {
+//import net.minecraft.client.gui.navigation.CommonInputs;
+ //?} else {
 import net.minecraft.client.input.KeyEvent;
 //?}
 //? if >=1.21.8 {
 import net.minecraft.client.renderer.RenderPipelines;
 //?} else {
-/*import net.minecraft.client.renderer.RenderType;
- *///?}
+//import net.minecraft.client.renderer.RenderType;
+ //?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import o7410.bundlesbeyond.mixin.AbstractSliderButtonAccessor;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
+
+import java.util.function.Consumer;
 
 import static o7410.bundlesbeyond.BundlesBeyondConfig.config;
 
 public class BundlesBeyondConfigScreen extends Screen {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(BundlesBeyond.MOD_ID, "textures/gui/config.png");
     private static final int BACKGROUND_WIDTH = 222;
-    private static final int BACKGROUND_HEIGHT = 148;
+    private static final int BACKGROUND_HEIGHT = 170;
     private static final Component FAILED_TO_RELOAD_TEXT = Component.literal("Failed to reload").withStyle(ChatFormatting.RED);
     private static final Component FAILED_TO_SAVE_TEXT = Component.literal("Failed to save").withStyle(ChatFormatting.RED);
 
@@ -55,8 +57,8 @@ public class BundlesBeyondConfigScreen extends Screen {
                 //? if >=1.21.8 {
                 RenderPipelines.GUI_TEXTURED,
                 //?} else {
-                /*RenderType::guiTextured,
-                *///?}
+                //RenderType::guiTextured,
+                //?}
                 TEXTURE,
                 (this.width - BACKGROUND_WIDTH) / 2,
                 (this.height - BACKGROUND_HEIGHT) / 2,
@@ -68,7 +70,7 @@ public class BundlesBeyondConfigScreen extends Screen {
         context.text(
                 this.font,
                 "Mod Enabled State",
-                (this.width - BACKGROUND_WIDTH) / 2 + 9,
+                (this.width - BACKGROUND_WIDTH) / 2 + 7,
                 (this.height + BACKGROUND_HEIGHT) / 2 - 40,
                 0xFFFFFFFF
         );
@@ -105,38 +107,38 @@ public class BundlesBeyondConfigScreen extends Screen {
         addFailedTextWidgets();
 
         this.addRenderableWidget(
-                new SlotSizeSlider((this.width - BACKGROUND_WIDTH) / 2 + 9, (this.height - BACKGROUND_HEIGHT) / 2 + 63,
-                        204, 20, config().slotSize));
+                new SlotSizeSlider((this.width - BACKGROUND_WIDTH) / 2 + 116, (this.height - BACKGROUND_HEIGHT) / 2 + 63,
+                        97, 20, config().slotSize));
 
-        addReverseViewButton();
-        addContainerSlotsButton();
+        addBooleanButton("Reverse View", () -> config().reverseView, value -> config().reverseView = value,
+                "Items start at top left, last items in the bottom right",
+                (this.width - BACKGROUND_WIDTH) / 2 + 116, (this.height - BACKGROUND_HEIGHT) / 2 + 85, 96, 20);
+        addBooleanButton("Container Slots", () -> config().containerSlots, value -> config().containerSlots = value,
+                "Changes the texture of the bundle slot to the texture of the vanilla slot from containers",
+                (this.width - BACKGROUND_WIDTH) / 2 + 7, (this.height - BACKGROUND_HEIGHT) / 2 + 63, 107, 20);
+        addBooleanButton("Use Movement Keys", () -> config().useMovementKeys, value -> config().useMovementKeys = value,
+                "Allow using the movement keys to move the selected slot",
+                (this.width - BACKGROUND_WIDTH) / 2 + 7, (this.height - BACKGROUND_HEIGHT) / 2 + 107, 123, 20);
+        addBooleanButton("Use Arrow Keys", () -> config().useArrowKeys, value -> config().useArrowKeys = value,
+                "Allow using the arrow keys to move the selected slot",
+                (this.width - BACKGROUND_WIDTH) / 2 + 7, (this.height - BACKGROUND_HEIGHT) / 2 + 85, 107, 20);
+        addBooleanButton("Use Space", () -> config().useSpace, value -> config().useSpace = value,
+                "Allow using the space key to put in and take out items in the bundle",
+                (this.width - BACKGROUND_WIDTH) / 2 + 132, (this.height - BACKGROUND_HEIGHT) / 2 + 107, 81, 20);
 
         updateButtons();
     }
 
-    private void addReverseViewButton() {
-        Supplier<Component> labelSupplier = () -> Component.literal("Reverse View: " + (config().reverseView ? "ON" : "OFF"));
+    private void addBooleanButton(String name, Supplier<Boolean> supplier, Consumer<Boolean> setter, String text, int x, int y, int width, int height) {
+        Supplier<Component> labelSupplier = () -> Component.literal(name + ": " + (supplier.get() ? "ON" : "OFF"));
         Button.OnPress onPress = button -> {
-            config().reverseView = !config().reverseView;
+            setter.accept(!supplier.get());
             button.setMessage(labelSupplier.get());
             BundlesBeyondConfig.save();
         };
         this.addRenderableWidget(Button.builder(labelSupplier.get(), onPress)
-                .bounds((this.width - BACKGROUND_WIDTH) / 2 + 117, (this.height - BACKGROUND_HEIGHT) / 2 + 85, 96, 20)
-                .tooltip(Tooltip.create(Component.literal("Items start at top left, last items in the bottom right")))
-                .build());
-    }
-
-    private void addContainerSlotsButton() {
-        Supplier<Component> labelSupplier = () -> Component.literal("Container Slots: " + (config().containerSlots ? "ON" : "OFF"));
-        Button.OnPress onPress = button -> {
-            config().containerSlots = !config().containerSlots;
-            button.setMessage(labelSupplier.get());
-            BundlesBeyondConfig.save();
-        };
-        this.addRenderableWidget(Button.builder(labelSupplier.get(), onPress)
-                .bounds((this.width - BACKGROUND_WIDTH) / 2 + 9, (this.height - BACKGROUND_HEIGHT) / 2 + 85, 106, 20)
-                .tooltip(Tooltip.create(Component.literal("Changes the texture of the bundle slot to the texture of the vanilla slot from containers")))
+                .bounds(x, y, width, height)
+                .tooltip(Tooltip.create(Component.literal(text)))
                 .build());
     }
 
@@ -171,7 +173,7 @@ public class BundlesBeyondConfigScreen extends Screen {
         int leftX = (this.width - BACKGROUND_WIDTH) / 2;
         ScrollModeButton scrollModeVanillaButton = this.addRenderableWidget(
                 new ScrollModeButton(ScrollMode.VANILLA,
-                        leftX + 9, topY + 15, 60, 20));
+                        leftX + 7, topY + 15, 62, 20));
 
         ScrollModeButton scrollModeHorizontalButton = this.addRenderableWidget(
                 new ScrollModeButton(ScrollMode.HORIZONTAL,
@@ -183,11 +185,11 @@ public class BundlesBeyondConfigScreen extends Screen {
 
         ScrollModeButton scrollModeHoldForHorizontalButton = this.addRenderableWidget(
                 new ScrollModeButton(ScrollMode.HOLD_FOR_HORIZONTAL,
-                        leftX + 112, topY + 38, 101, 20));
+                        leftX + 110, topY + 38, 103, 20));
 
         ScrollModeButton scrollModeHoldForVerticalButton = this.addRenderableWidget(
                 new ScrollModeButton(ScrollMode.HOLD_FOR_VERTICAL,
-                        leftX + 9, topY + 38, 101, 20));
+                        leftX + 7, topY + 38, 101, 20));
 
         this.scrollModeButtons = new ScrollModeButton[] {
                 scrollModeVanillaButton,
@@ -203,15 +205,15 @@ public class BundlesBeyondConfigScreen extends Screen {
         int leftX = (this.width - BACKGROUND_WIDTH) / 2;
         ModEnabledStateButton modEnabledStateOnButton = this.addRenderableWidget(
                 new ModEnabledStateButton(ModEnabledState.ON,
-                        leftX + 9, bottomY - 30, 34, 20));
+                        leftX + 7, bottomY - 30, 34, 20));
 
         ModEnabledStateButton modEnabledStateOffButton = this.addRenderableWidget(
                 new ModEnabledStateButton(ModEnabledState.OFF,
-                        leftX + 46, bottomY - 30, 34, 20));
+                        leftX + 44, bottomY - 30, 34, 20));
 
         ModEnabledStateButton modEnabledStateHoldKeyButton = this.addRenderableWidget(
                 new ModEnabledStateButton(ModEnabledState.HOLD_KEY,
-                        leftX + 83, bottomY - 30, 71, 20));
+                        leftX + 81, bottomY - 30, 71, 20));
 
         this.modEnabledStateButtons = new ModEnabledStateButton[] {
                 modEnabledStateOnButton,
@@ -257,12 +259,16 @@ public class BundlesBeyondConfigScreen extends Screen {
         public final ScrollMode scrollMode;
 
         public ScrollModeButton(ScrollMode scrollMode, int x, int y, int width, int height) {
-            super(x, y, width, height, scrollMode.getShortNameComponent(), button -> {
+            this(scrollMode, scrollMode.getShortNameComponent(), scrollMode.getDescriptionComponent(), x, y, width, height);
+        }
+
+        public ScrollModeButton(ScrollMode scrollMode, Component message, Component description, int x, int y, int width, int height) {
+            super(x, y, width, height, message, button -> {
                 config().scrollMode = scrollMode;
                 save();
                 updateButtons();
             }, DEFAULT_NARRATION);
-            this.setTooltip(Tooltip.create(scrollMode.getDescriptionComponent()));
+            this.setTooltip(Tooltip.create(description));
             this.scrollMode = scrollMode;
         }
     }
@@ -292,7 +298,7 @@ public class BundlesBeyondConfigScreen extends Screen {
         }
 
         private int calculateSlotSize() {
-            return (int) Math.round((this.value * (MAX_VALUE - MIN_VALUE) + MIN_VALUE));
+            return (int) Math.round((this.value * (MAX_VALUE - MIN_VALUE) + MIN_VALUE) / 2) * 2;
         }
 
         private static double calculateValue(int slotSize) {
@@ -302,7 +308,7 @@ public class BundlesBeyondConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             int slotSize = calculateSlotSize();
-            this.setMessage(Component.literal("Slot Size: " + slotSize + (slotSize == 24 ? " (Vanilla)" : "")));
+            this.setMessage(Component.literal("Slot Size: " + (slotSize != 24 ? slotSize : "Vanilla")));
         }
 
         @Override
@@ -313,29 +319,27 @@ public class BundlesBeyondConfigScreen extends Screen {
                 config.slotSize = slotSize;
                 save();
             }
-
-            this.value = calculateValue(slotSize);
         }
 
         @Override
         //? if <1.21.10 {
-        /*public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        *///?} else {
+        //public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        //?} else {
         public boolean keyPressed(KeyEvent input) {
             int keyCode = input.key();
         //?}
             AbstractSliderButtonAccessor self = (AbstractSliderButtonAccessor) this;
             //? if <1.21.10 {
-            /*if (CommonInputs.selected(keyCode)) {
-            *///?} else {
+            //if (CommonInputs.selected(keyCode)) {
+            //?} else {
             if (input.isSelection()) {
             //?}
                 self.setCanChangeValue(!self.getCanChangeValue());
                 return true;
             }
             if (self.getCanChangeValue()) {
-                boolean pressedLeft = keyCode == GLFW.GLFW_KEY_LEFT;
-                if (pressedLeft || keyCode == GLFW.GLFW_KEY_RIGHT) {
+                boolean pressedLeft = keyCode == InputConstants.KEY_LEFT;
+                if (pressedLeft || keyCode == InputConstants.KEY_RIGHT) {
                     int offset = pressedLeft ? -1 : 1;
 
                     this.value = calculateValue(Mth.clamp(calculateSlotSize() + offset, MIN_VALUE, MAX_VALUE));

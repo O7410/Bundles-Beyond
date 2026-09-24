@@ -3,7 +3,8 @@ package o7410.bundlesbeyond.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 //? if >=1.21.8 {
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+//~ if >=26.3 blaze3d -> 'renderpearl.api'
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 //?} else {
 /*import net.minecraft.client.renderer.RenderType;
 import java.util.function.Function;
@@ -16,7 +17,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.component.BundleContents;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import o7410.bundlesbeyond.BundleTooltipAdditions;
 import o7410.bundlesbeyond.BundlesBeyond;
 import org.apache.commons.lang3.math.Fraction;
@@ -174,12 +174,8 @@ public abstract class ClientBundleTooltipMixin {
             original.call(instance, font, text, x, y, color);
             return;
         }
-        instance.pose().pushMatrix();
-        float offset = BundleTooltipAdditions.getModifiedBundleTooltipColumnsPixels(size) / 2f;
-        //$ translate instance offset '0'
-        instance.pose().translate(offset, 0);
-        original.call(instance, font, text, x, y, color);
-        instance.pose().popMatrix();
+        int offset = BundleTooltipAdditions.getModifiedBundleTooltipColumnsPixels(size) / 2;
+        original.call(instance, font, text, x + offset, y, color);
     }
 
     @ModifyReturnValue(method = "getProgressBarFillText", at = @At("TAIL"))
@@ -204,62 +200,39 @@ public abstract class ClientBundleTooltipMixin {
     private int modifySlotTextureSize(int constant) {
         if (!BundlesBeyond.isModEnabled()) return constant;
         //? if =1.21.3 {
-        /*return BundlesBeyondConfig.instance().slotSize;
-        *///?} else {
+        //return config().slotSize;
+        //?} else {
         if (config().containerSlots) return config().slotSize;
         return constant;
         //?}
     }
 
     //? if >=1.21.4 {
-    //~ if >=26.1 render -> extract
-    @WrapOperation(method = "extractSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
-    private void fractionalSlotOffset(GuiGraphicsExtractor instance, RenderPipeline render,
-                                      Identifier location, int x, int y, int width, int height, Operation<Void> original) {
-        if (!BundlesBeyond.isModEnabled() || config().containerSlots) {
-            original.call(instance, render, location, x, y, width, height);
-            return;
-        }
-        instance.pose().pushMatrix();
-        float offset = (config().slotSize - 24) / 2f;
-        //$ translate instance offset offset
-        instance.pose().translate(offset, offset);
-        original.call(instance, render, location, x, y, width, height);
-        instance.pose().popMatrix();
-    }
-    //?}
-
-    //~ if >=26.1 render -> extract
-    //~ if >=26.1 'renderItem(' -> 'item('
-    @Inject(method = "extractSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;item(Lnet/minecraft/world/item/ItemStack;III)V"))
-    private void fractionalItemOffset(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor graphics) {
-        if (!BundlesBeyond.isModEnabled()) return;
-        graphics.pose().pushMatrix();
-        float offset = (config().slotSize - 16) / 2f;
-        //$ translate graphics offset offset
-        graphics.pose().translate(offset, offset);
-    }
-
-    //~ if >=26.1 render -> extract
-    @ModifyConstant(method = "extractSlot", constant = @Constant(intValue = 4))
-    private int removeVanillaItemOffset(int constant) {
-        if (!BundlesBeyond.isModEnabled()) return constant;
-        return 0;
-    }
-
-    @Inject(
+    @WrapOperation(
             //~ if >=26.1 render -> extract
             method = "extractSlot",
             at = @At(
                     value = "INVOKE",
-                    //~ if >=26.1 renderItemDecorations -> itemDecorations
-                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V",
-                    shift = At.Shift.AFTER
+                    //~ if >=26.3 blaze3d -> 'renderpearl/api'
+                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"
             )
     )
-    private void resetItemOffset(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor graphics) {
-        if (!BundlesBeyond.isModEnabled()) return;
-        graphics.pose().popMatrix();
+    private void changeSlotOffset(GuiGraphicsExtractor instance, RenderPipeline render,
+                                  Identifier location, int x, int y, int width, int height, Operation<Void> original) {
+        if (!BundlesBeyond.isModEnabled() || config().containerSlots) {
+            original.call(instance, render, location, x, y, width, height);
+            return;
+        }
+        int offset = (config().slotSize - 24) / 2;
+        original.call(instance, render, location, x + offset, y + offset, width, height);
+    }
+    //?}
+
+    //~ if >=26.1 render -> extract
+    @ModifyConstant(method = "extractSlot", constant = @Constant(intValue = 4))
+    private int changeItemOffset(int constant) {
+        if (!BundlesBeyond.isModEnabled()) return constant;
+        return (config().slotSize - 16) / 2;
     }
 
     @ModifyExpressionValue(
@@ -281,7 +254,7 @@ public abstract class ClientBundleTooltipMixin {
             method = "extractSlot",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
+                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
                     ordinal = 0
             )
     )
@@ -300,7 +273,7 @@ public abstract class ClientBundleTooltipMixin {
             method = "extractSlot",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
+                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
                     ordinal = 2
             )
     )
@@ -324,10 +297,10 @@ public abstract class ClientBundleTooltipMixin {
         //? if >=26.1 {
         instance.pose().scale(scaleFactor, scaleFactor);
         //?} else if >=1.21.8 {
-        /*instance.pose().scale(scaleFactor);
-        *///?} else {
-        /*instance.pose().scale(scaleFactor, scaleFactor, 1);
-        *///?}
+        //instance.pose().scale(scaleFactor);
+        //?} else {
+        //instance.pose().scale(scaleFactor, scaleFactor, 1);
+        //?}
         original.call(instance, render, sprite, 0, 0, 24, 24);
         instance.pose().popMatrix();
     }

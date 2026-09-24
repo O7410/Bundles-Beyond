@@ -19,8 +19,8 @@ public abstract class CreativeModeInventoryScreenMixin extends AbstractContainer
 
     @Inject(method = "keyPressed", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen;isCreativeSlot(Lnet/minecraft/world/inventory/Slot;)Z"), cancellable = true)
     //? if <1.21.10 {
-    /*private void bundleItemSlotMouseActionKeyHandling(int keyCode, int scanCode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
-    *///?} else {
+    //private void bundleItemSlotMouseActionKeyHandling(int keyCode, int scanCode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
+    //?} else {
     private void bundleItemSlotMouseActionKeyHandling(KeyEvent input, CallbackInfoReturnable<Boolean> cir) {
         int keyCode = input.key();
     //?}

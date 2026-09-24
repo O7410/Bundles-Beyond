@@ -31,8 +31,8 @@ public enum ScrollMode implements StringRepresentable {
     public Component getShortNameComponent() {
         return Component.literal(this.shortName).withStyle(style -> style.withHoverEvent(
                 //? if <1.21.8 {
-                /*new HoverEvent(HoverEvent.Action.SHOW_TEXT, this.getDescriptionComponent())
-                *///?} else {
+                //new HoverEvent(HoverEvent.Action.SHOW_TEXT, this.getDescriptionComponent())
+                //?} else {
                 new HoverEvent.ShowText(this.getDescriptionComponent())
                 //?}
         ));

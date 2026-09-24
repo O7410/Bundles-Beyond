@@ -13,7 +13,9 @@ public enum ModEnabledState implements StringRepresentable {
     OFF("Off, press key to toggle", "off", "Off", () -> false),
     HOLD_KEY("Hold key to enable", "hold_key", "Hold key", () ->
             !BundlesBeyond.MOD_ENABLED_KEY.isUnbound() && InputConstants.isKeyDown(
-                    Minecraft.getInstance().getWindow()/*? if <1.21.10 {*//*.getWindow()*//*?}*/,
+                    //? if <26.3 {
+                    /*Minecraft.getInstance().getWindow()/^? if <1.21.10 {^//^.getWindow()^//^?}^/,
+                    *///?}
                     BundlesBeyond.getKeyCode(BundlesBeyond.MOD_ENABLED_KEY)
             )
     );
@@ -43,8 +45,8 @@ public enum ModEnabledState implements StringRepresentable {
     public Component getShortNameComponent() {
         return Component.literal(this.shortName).withStyle(style -> style.withHoverEvent(
                 //? if <1.21.8 {
-                /*new HoverEvent(HoverEvent.Action.SHOW_TEXT, this.getDescriptionComponent())
-                *///?} else {
+                //new HoverEvent(HoverEvent.Action.SHOW_TEXT, this.getDescriptionComponent())
+                //?} else {
                 new HoverEvent.ShowText(this.getDescriptionComponent())
                  //?}
         ));

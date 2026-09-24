@@ -8,8 +8,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 //? if fabric {
 import net.fabricmc.loader.api.FabricLoader;
 //?} else {
-/*import net.neoforged.fml.loading.FMLPaths;
-*///?}
+//import net.neoforged.fml.loading.FMLPaths;
+//?}
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -23,8 +23,8 @@ public class BundlesBeyondConfig {
             //? if fabric {
             FabricLoader.getInstance().getConfigDir()
             //?} else {
-            /*FMLPaths.CONFIGDIR.get()
-            *///?}
+            //FMLPaths.CONFIGDIR.get()
+            //?}
             .resolve("bundles_beyond.json");
     private static final Gson GSON = new GsonBuilder()
             //? if >=1.21.4
@@ -33,9 +33,9 @@ public class BundlesBeyondConfig {
             .create();
 
     private static final Codec<Integer> BUNDLE_SLOT_SIZE_CODEC = Codec.INT.comapFlatMap(
-            integer -> integer >= 18 && integer <= 24 ?
+            integer -> integer >= 18 && integer <= 24 && integer % 2 == 0 ?
                     DataResult.success(integer) :
-                    DataResult.error(() -> "slotSize must be between 18 and 24, found " + integer),
+                    DataResult.error(() -> "slotSize must be one of 18/20/22/24, found " + integer),
             Function.identity()
     );
     private static final Codec<BundlesBeyondConfig> CODEC = RecordCodecBuilder.create(instance -> {

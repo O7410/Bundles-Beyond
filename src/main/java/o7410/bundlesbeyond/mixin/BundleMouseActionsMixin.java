@@ -35,7 +35,9 @@ public abstract class BundleMouseActionsMixin {
         int width = BundleTooltipAdditions.getModifiedBundleTooltipColumns(size);
         int height = BundleTooltipAdditions.getModifiedBundleTooltipRows(size, width);
         boolean keyPressed = !BundlesBeyond.SCROLL_AXIS_KEY.isUnbound() && InputConstants.isKeyDown(
-                this.minecraft.getWindow()/*? if <1.21.10 {*//*.getWindow()*//*?}*/,
+                //? if <26.3 {
+                /*this.minecraft.getWindow()/^? if <1.21.10 {^//^.getWindow()^//^?}^/,
+                *///?}
                 BundlesBeyond.getKeyCode(BundlesBeyond.SCROLL_AXIS_KEY)
         );
         boolean isVertical = switch (config.scrollMode) {
@@ -46,10 +48,10 @@ public abstract class BundleMouseActionsMixin {
             default -> throw new IllegalStateException();
         };
         if (scrollOffset.y == 0) {
-            return BundleTooltipAdditions.offsetHorizontal(size, width, height, selectedIndex, -scrollAmount);
+            return BundleTooltipAdditions.offsetHorizontal(size, width, height, selectedIndex, scrollAmount);
         }
         if (isVertical) {
-            return BundleTooltipAdditions.offsetVertical(size, width, height, selectedIndex, scrollAmount);
+            return BundleTooltipAdditions.offsetVertical(size, width, height, selectedIndex, -scrollAmount);
         }
         return original.call(scrollAmountDouble, selectedIndex, size);
     }

@@ -4,7 +4,7 @@ import org.gradle.jvm.tasks.Jar
 plugins {
     `maven-publish`
     id("loom-plugin-chooser")
-    id("me.modmuss50.mod-publish-plugin") version "2.1.1"
+    id("me.modmuss50.mod-publish-plugin") version "2.2.1"
 }
 
 repositories {
@@ -24,7 +24,6 @@ stonecutter {
     }
 
     swaps {
-        put("display_actionbar", if (current.parsed >= "26.1") "player.sendOverlayMessage($1);" else "player.displayClientMessage($1, true);")
         put("size", if (current.parsed >= "26.1") "int size = lastBundleSize;" else "int size = this.contents.size();")
         put("translate", if (current.parsed >= "1.21.8") "$1.pose().translate($2, $3);" else "$1.pose().translate($2, $3, 0);")
     }
@@ -44,6 +43,10 @@ stonecutter {
         string(current.parsed >= "26.1") {
             replace("GuiGraphics", "GuiGraphicsExtractor")
             replace("ClickType", "ContainerInput")
+        }
+
+        string(current.parsed >= "26.3") {
+            replace("com/mojang/blaze3d/pipeline/RenderPipeline", "com/mojang/renderpearl/api/pipeline/RenderPipeline")
         }
 
         string(loaderName == "fabric") {
@@ -93,8 +96,8 @@ loom {
         }
     }
 
-    runConfigs.all {
-        generateRunConfig = stonecutter.current.isActive
+    runConfigs.matching { it.name == "client" }.all {
+        generateRunConfig = true
         jvmArguments.add("-Dmixin.debug.export=true")
         runDirectory = file("../../run")
     }
@@ -200,16 +203,6 @@ publishMods {
     changelog = providers.environmentVariable("CHANGELOG")
     type = STABLE
 
-    val jar = tasks.named(
-        if (obfuscated) "remapJar" else "jar"
-    ).get() as Jar
-    file = jar.archiveFile
-
-    val sourcesJar = tasks.named(
-        if (obfuscated) "remapSourcesJar" else "sourcesJar"
-    ).get() as Jar
-    additionalFiles.from(sourcesJar.archiveFile)
-
     when (loader) {
         Loader.FABRIC -> modLoaders.addAll("fabric", "quilt")
         Loader.NEOFORGE -> modLoaders.add("neoforge")
@@ -217,10 +210,16 @@ publishMods {
 
     modrinth {
         accessToken = providers.environmentVariable("MODRINTH_API_KEY")
-//        projectId = "VhUy58Cq"
-        projectId = "h3wpcTOo"
+        projectId = "VhUy58Cq"
         displayName = "Bundles Beyond ${version.get()}"
         minecraftVersions.addAll(getMinecraftVersionsForModrinth())
+
+        val jar = tasks.named(if (obfuscated) "remapJar" else "jar").get() as Jar
+        file = jar.archiveFile
+
+        additionalFile(tasks.named(if (obfuscated) "remapSourcesJar" else "sourcesJar")) {
+            type = SOURCES_JAR
+        }
 
         if (loader == Loader.FABRIC) {
             requires("fabric-api")

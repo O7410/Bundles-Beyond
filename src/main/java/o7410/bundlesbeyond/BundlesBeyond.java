@@ -17,8 +17,10 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 *///?}
 //? if <1.21.10 {
-/*import net.minecraft.Util;
-*///?}
+//import net.minecraft.Util;
+//?}
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import net.minecraft.client.Minecraft;
@@ -39,8 +41,8 @@ public class BundlesBeyond/*? if fabric {*/ implements ClientModInitializer/*?}*
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     //? if <1.21.10 {
-    /*public static final String KEY_CATEGORY = Util.makeDescriptionId("key.category", Identifier.fromNamespaceAndPath(MOD_ID, "bundles_beyond"));
-    *///?} else {
+    //public static final String KEY_CATEGORY = Util.makeDescriptionId("key.category", Identifier.fromNamespaceAndPath(MOD_ID, "bundles_beyond"));
+    //?} else {
     public static final KeyMapping.Category KEY_CATEGORY = /*? if fabric {*/KeyMapping.Category.register/*?} else {*//*new KeyMapping.Category*//*?}*/(
             Identifier.fromNamespaceAndPath(MOD_ID, "bundles_beyond")
     );
@@ -65,8 +67,8 @@ public class BundlesBeyond/*? if fabric {*/ implements ClientModInitializer/*?}*
     @Override
     public void onInitializeClient() {
     //?} else {
-    /*public BundlesBeyond(ModContainer container) {
-    *///?}
+    //public BundlesBeyond(ModContainer container) {
+    //?}
         BundlesBeyondConfig.load();
 
         //? if fabric {
@@ -76,8 +78,8 @@ public class BundlesBeyond/*? if fabric {*/ implements ClientModInitializer/*?}*
         //?}
 
         //? if neoforge {
-        /*container.registerExtensionPoint(IConfigScreenFactory.class, (modContainer, modListScreen) -> new BundlesBeyondConfigScreen(modListScreen));
-        *///?}
+        //container.registerExtensionPoint(IConfigScreenFactory.class, (modContainer, modListScreen) -> new BundlesBeyondConfigScreen(modListScreen));
+        //?}
     }
 
     private static void registerKeybinds(Consumer<KeyMapping> register) {
@@ -89,8 +91,8 @@ public class BundlesBeyond/*? if fabric {*/ implements ClientModInitializer/*?}*
     /*@SubscribeEvent
     private static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         //? if >=1.21.10 {
-        /^event.registerCategory(KEY_CATEGORY);
-        ^///?}
+        event.registerCategory(KEY_CATEGORY);
+        //?}
         registerKeybinds(event::register);
     }
 
@@ -105,8 +107,8 @@ public class BundlesBeyond/*? if fabric {*/ implements ClientModInitializer/*?}*
         //~ if >=26.1 KeyBinding -> KeyMapping
         return KeyMappingHelper.getBoundKeyOf(keyBinding).getValue();
         //?} else {
-        /*return keyBinding.getKey().getValue();
-        *///?}
+        //return keyBinding.getKey().getValue();
+        //?}
     }
 
     public static void sendBundleSelectedPacket(int slotId, int selectedIndex) {
@@ -114,5 +116,12 @@ public class BundlesBeyond/*? if fabric {*/ implements ClientModInitializer/*?}*
         if (clientPacketListener == null) return;
         ServerboundSelectBundleItemPacket packet = new ServerboundSelectBundleItemPacket(slotId, selectedIndex);
         clientPacketListener.send(packet);
+    }
+
+    public static void displayActionbar(Player player, Component message) {
+        //? if >=26.1
+        player.sendOverlayMessage(message);
+        //? else
+        //player.displayClientMessage(message, true);
     }
 }
