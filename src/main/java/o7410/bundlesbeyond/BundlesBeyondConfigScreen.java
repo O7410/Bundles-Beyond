@@ -14,14 +14,15 @@ import net.minecraft.client.gui.screens.Screen;
  //?} else {
 import net.minecraft.client.input.KeyEvent;
 //?}
-//? if >=1.21.8 {
-import net.minecraft.client.renderer.RenderPipelines;
+//? if >=26.4 {
+import net.minecraft.client.gui.GuiPipeline;
+//?} else if >=1.21.8 {
+//import net.minecraft.client.renderer.RenderPipelines;
 //?} else {
 //import net.minecraft.client.renderer.RenderType;
  //?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import o7410.bundlesbeyond.mixin.AbstractSliderButtonAccessor;
 import org.jetbrains.annotations.Nullable;
 
@@ -48,14 +49,21 @@ public class BundlesBeyondConfigScreen extends Screen {
     }
 
     @Override
-    //~ if >=26.1 render -> extract
+    //? if >=26.4 {
+    public void extractBackground(GuiGraphicsExtractor context) {
+        super.extractBackground(context);
+    //?} else {
+    /*//~ if >=26.1 render -> extract
     public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         //~ if >=26.1 render -> extract
         super.extractBackground(context, mouseX, mouseY, delta);
+    *///?}
 
         context.blit(
-                //? if >=1.21.8 {
-                RenderPipelines.GUI_TEXTURED,
+                //? if >=26.4 {
+                GuiPipeline.TEXTURED,
+                //?} else if >=1.21.8 {
+                //RenderPipelines.GUI_TEXTURED,
                 //?} else {
                 //RenderType::guiTextured,
                 //?}
@@ -152,7 +160,7 @@ public class BundlesBeyondConfigScreen extends Screen {
                 this.font
         );
         this.failedToReload.setTooltip(Tooltip.create(Component.literal("See log for details")));
-        this.failedToReload.visible = false;
+        setVisible(this.failedToReload, false);
         this.addRenderableWidget(this.failedToReload);
 
         this.failedToSave = new StringWidget(
@@ -164,7 +172,7 @@ public class BundlesBeyondConfigScreen extends Screen {
                 this.font
         );
         this.failedToSave.setTooltip(Tooltip.create(Component.literal("See log for details")));
-        this.failedToSave.visible = false;
+        setVisible(this.failedToSave, false);
         this.addRenderableWidget(this.failedToSave);
     }
 
@@ -229,18 +237,28 @@ public class BundlesBeyondConfigScreen extends Screen {
     }
 
     private void reloadConfig(Button button) {
-        this.failedToReload.visible = !BundlesBeyondConfig.load();
-        if (this.failedToReload.visible) {
-            this.failedToSave.visible = false;
+        boolean failed = !BundlesBeyondConfig.load();
+        setVisible(this.failedToReload, failed);
+        if (failed) {
+            setVisible(this.failedToSave, false);
         }
         this.updateButtons();
     }
 
     private void save() {
-        failedToSave.visible = !BundlesBeyondConfig.save();
-        if (failedToSave.visible) {
-            failedToReload.visible = false;
+        boolean failed = !BundlesBeyondConfig.save();
+        setVisible(this.failedToSave, failed);
+        if (failed) {
+            setVisible(this.failedToReload, false);
         }
+    }
+
+    private static void setVisible(StringWidget widget, boolean visible) {
+        //? if >=26.4 {
+        widget.setVisible(visible);
+        //?} else {
+        //widget.visible = visible;
+        //?}
     }
 
     private void updateButtons() {
@@ -342,7 +360,7 @@ public class BundlesBeyondConfigScreen extends Screen {
                 if (pressedLeft || keyCode == InputConstants.KEY_RIGHT) {
                     int offset = pressedLeft ? -1 : 1;
 
-                    this.value = calculateValue(Mth.clamp(calculateSlotSize() + offset, MIN_VALUE, MAX_VALUE));
+                    this.value = calculateValue(Math.clamp(calculateSlotSize() + offset, MIN_VALUE, MAX_VALUE));
                     this.applyValue();
                     this.updateMessage();
 

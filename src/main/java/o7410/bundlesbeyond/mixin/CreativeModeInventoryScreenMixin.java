@@ -1,11 +1,10 @@
 package o7410.bundlesbeyond.mixin;
 
-import net.minecraft.client.gui.BundleMouseActions;
-import net.minecraft.client.gui.ItemSlotMouseAction;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 //? if >=1.21.10 {
 import net.minecraft.client.input.KeyEvent;
 //?}
+import net.minecraft.world.inventory.Slot;
 import o7410.bundlesbeyond.BundleTooltipAdditions;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -17,25 +16,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class CreativeModeInventoryScreenMixin extends AbstractContainerScreenMixin {
     @Shadow private boolean ignoreTextInput;
 
-    @Inject(method = "keyPressed", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen;isCreativeSlot(Lnet/minecraft/world/inventory/Slot;)Z"), cancellable = true)
+    @Inject(method = "keyPressed", at = @At(
+            value = "INVOKE",
+            //~ if >=26.4 'world/inventory/Slot' -> 'client/gui/components/inventory/SlotWidget'
+            target = "Lnet/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen;isCreativeSlot(Lnet/minecraft/client/gui/components/inventory/SlotWidget;)Z"
+    ), cancellable = true)
     //? if <1.21.10 {
     //private void bundleItemSlotMouseActionKeyHandling(int keyCode, int scanCode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
     //?} else {
     private void bundleItemSlotMouseActionKeyHandling(KeyEvent input, CallbackInfoReturnable<Boolean> cir) {
         int keyCode = input.key();
     //?}
-        if (this.hoveredSlot == null || !this.hoveredSlot.hasItem()) {
-            return;
-        }
-        for (ItemSlotMouseAction itemSlotMouseAction : this.bundlesBeyond$getItemSlotMouseActions()) {
-            if (
-                    itemSlotMouseAction instanceof BundleMouseActions &&
-                    itemSlotMouseAction.matches(this.hoveredSlot) &&
-                    BundleTooltipAdditions.handleKeybindsInBundleGui(this.hoveredSlot, keyCode)
-            ) {
-                this.ignoreTextInput = true;
-                cir.setReturnValue(true);
-            }
+        Slot slot = this.bundlesBeyond$getHoveredBundleSlot();
+        if (slot != null && BundleTooltipAdditions.handleKeybindsInBundleGui(slot, keyCode)) {
+            this.ignoreTextInput = true;
+            cir.setReturnValue(true);
         }
     }
 
