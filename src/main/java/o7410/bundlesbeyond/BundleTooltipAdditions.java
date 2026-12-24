@@ -46,8 +46,14 @@ public class BundleTooltipAdditions {
             if (client.gui.screen() instanceof AbstractContainerScreen<?> handledScreen) {
                 AbstractContainerMenu currentScreenHandler = player.containerMenu;
                 int button = currentScreenHandler.getCarried().isEmpty() ? 1 : 0; // right : left
-                //~ if >=26.1 ClickType -> ContainerInput
-                ((AbstractContainerScreenAccessor) handledScreen).callSlotClicked(slot, slot.index, button, ContainerInput.PICKUP);
+                AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) handledScreen;
+                //? if >=26.4 {
+                // slot always comes from the hovered slot widget (see AbstractContainerScreenMixin)
+                accessor.callSlotClicked(accessor.callGetHoveredSlot(), slot.index, button, ContainerInput.PICKUP);
+                //?} else {
+                /*//~ if >=26.1 ClickType -> ContainerInput
+                accessor.callSlotClicked(slot, slot.index, button, ContainerInput.PICKUP);
+                *///?}
             }
             return true;
         }

@@ -2,10 +2,12 @@ package o7410.bundlesbeyond.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-//? if >=1.21.8 {
-//~ if >=26.3 blaze3d -> 'renderpearl.api'
+//? if >=26.4 {
+import net.minecraft.client.gui.GuiPipeline;
+//?} else if >=1.21.8 {
+/*//~ if >=26.3 blaze3d -> 'renderpearl.api'
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-//?} else {
+*///?} else {
 /*import net.minecraft.client.renderer.RenderType;
 import java.util.function.Function;
 *///?}
@@ -214,10 +216,10 @@ public abstract class ClientBundleTooltipMixin {
             at = @At(
                     value = "INVOKE",
                     //~ if >=26.3 blaze3d -> 'renderpearl/api'
-                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"
+                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V"
             )
     )
-    private void changeSlotOffset(GuiGraphicsExtractor instance, RenderPipeline render,
+    private void changeSlotOffset(GuiGraphicsExtractor instance, GuiPipeline render,
                                   Identifier location, int x, int y, int width, int height, Operation<Void> original) {
         if (!BundlesBeyond.isModEnabled() || config().containerSlots) {
             original.call(instance, render, location, x, y, width, height);
@@ -254,11 +256,11 @@ public abstract class ClientBundleTooltipMixin {
             method = "extractSlot",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
+                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
                     ordinal = 0
             )
     )
-    private void changeSlotHighlightBack(GuiGraphicsExtractor instance, RenderPipeline render,
+    private void changeSlotHighlightBack(GuiGraphicsExtractor instance, GuiPipeline render,
                                          Identifier location, int x, int y, int width, int height, Operation<Void> original) {
         if (!BundlesBeyond.isModEnabled() || !config().containerSlots) {
             original.call(instance, render, location, x, y, width, height);
@@ -273,11 +275,11 @@ public abstract class ClientBundleTooltipMixin {
             method = "extractSlot",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
+                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
                     ordinal = 2
             )
     )
-    private void changeSlotHighlightFront(GuiGraphicsExtractor instance, RenderPipeline render,
+    private void changeSlotHighlightFront(GuiGraphicsExtractor instance, GuiPipeline render,
                                           Identifier location, int x, int y, int width, int height, Operation<Void> original) {
         if (!BundlesBeyond.isModEnabled() || !config().containerSlots) {
             original.call(instance, render, location, x, y, width, height);
@@ -287,7 +289,7 @@ public abstract class ClientBundleTooltipMixin {
     }
 
     @Unique
-    private static void bundlesbeyond$renderHighlight(GuiGraphicsExtractor instance, RenderPipeline render,
+    private static void bundlesbeyond$renderHighlight(GuiGraphicsExtractor instance, GuiPipeline render,
                                                       Identifier sprite, int x, int y, Operation<Void> original) {
         float offset = config().slotSize / 6f;
         instance.pose().pushMatrix();

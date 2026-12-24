@@ -2,12 +2,16 @@ package o7410.bundlesbeyond;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import com.mojang.serialization.Codec;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
@@ -17,8 +21,14 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.InputType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
+//? if >=26.4 {
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SerializableCustomSuggestion;
+import net.minecraft.commands.suggestions.SuggestionContext;
+//?}
 import net.minecraft.commands.arguments.StringRepresentableArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.StringRepresentable;
 
 //? if fabric {
 //~ if <26.1 ClientCommands -> ClientCommandManager {
@@ -34,6 +44,38 @@ import static o7410.bundlesbeyond.BundlesBeyondConfig.config;
 
 public class BundlesBeyondCommand {
 
+    private static <T extends Enum<T> & StringRepresentable> ArgumentType<T> enumArgument(Codec<T> codec, Supplier<T[]> values) {
+        //? if >=26.4 {
+        return new StringRepresentableArgument<T>(codec, values) {
+            @Override
+            public SerializableArgument.Type<? extends StringRepresentableArgument<T>> type() {
+                return SerializableArgument.singletonType(this);
+            }
+        }.toBrigadier();
+        //?} else {
+        //return new StringRepresentableArgument<>(codec, values) {};
+        //?}
+    }
+
+    private static SuggestionProvider<FabricClientCommandSource> suggestions(Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggester) {
+        //? if >=26.4 {
+        return new SerializableCustomSuggestion() {
+            @Override
+            public CompletableFuture<Suggestions> generate(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+                return suggester.apply(builder);
+            }
+
+            // NeoForge reads this when merging client commands into the server's command tree
+            @Override
+            public SerializableCustomSuggestion.Type<? extends SerializableCustomSuggestion> type() {
+                return SerializableCustomSuggestion.singletonType(this);
+            }
+        }.toBrigadier();
+        //?} else {
+        /*return (context, builder) -> suggester.apply(builder);
+        *///?}
+    }
+
     public static void registerCommand(CommandDispatcher<FabricClientCommandSource> dispatcher, CommandBuildContext registryAccess) {
         dispatcher.register(literal("bundlesbeyond")
                 .executes(BundlesBeyondCommand::configScreen)
@@ -42,16 +84,16 @@ public class BundlesBeyondCommand {
                         .executes(simpleGet(() ->
                                 Component.literal("Bundles Beyond enabled state is currently: ")
                                         .append(config().modEnabledState.getShortNameComponent())))
-                        .then(argument("state", new StringRepresentableArgument<>(ModEnabledState.CODEC, ModEnabledState::values) {})
-                                .suggests(BundlesBeyondCommand::getModEnabledStateSuggestions)
+                        .then(argument("state", enumArgument(ModEnabledState.CODEC, ModEnabledState::values))
+                                .suggests(suggestions(BundlesBeyondCommand::getModEnabledStateSuggestions))
                                 .executes(BundlesBeyondCommand::setModEnabledState)))
 
                 .then(literal("scroll_mode")
                         .executes(simpleGet(() ->
                                 Component.literal("Scroll mode is currently: ")
                                         .append(config().scrollMode.getShortNameComponent())))
-                        .then(argument("mode", new StringRepresentableArgument<>(ScrollMode.CODEC, ScrollMode::values) {})
-                                .suggests(BundlesBeyondCommand::getScrollModeSuggestions)
+                        .then(argument("mode", enumArgument(ScrollMode.CODEC, ScrollMode::values))
+                                .suggests(suggestions(BundlesBeyondCommand::getScrollModeSuggestions))
                                 .executes(BundlesBeyondCommand::setScrollMode)))
 
                 .then(literal("slot_size")
@@ -60,7 +102,7 @@ public class BundlesBeyondCommand {
                             return Component.literal("Slot size is currently: " + slotSize + (slotSize == 24 ? " (Vanilla)" : ""));
                         }))
                         .then(argument("size", IntegerArgumentType.integer(18))
-                                .suggests(BundlesBeyondCommand::getSlotSizeSuggestions)
+                                .suggests(suggestions(BundlesBeyondCommand::getSlotSizeSuggestions))
                                 .executes(BundlesBeyondCommand::setSlotSize)))
 
                 .then(literal("reverse_view")
@@ -150,7 +192,7 @@ public class BundlesBeyondCommand {
         return 0;
     }
 
-    private static CompletableFuture<Suggestions> getModEnabledStateSuggestions(CommandContext<FabricClientCommandSource> context, SuggestionsBuilder builder) {
+    private static CompletableFuture<Suggestions> getModEnabledStateSuggestions(SuggestionsBuilder builder) {
         for (ModEnabledState state : ModEnabledState.values()) {
             builder.suggest(state.id, state.getDescriptionComponent());
         }
@@ -168,7 +210,7 @@ public class BundlesBeyondCommand {
         return 0;
     }
 
-    private static CompletableFuture<Suggestions> getScrollModeSuggestions(CommandContext<FabricClientCommandSource> context, SuggestionsBuilder builder) {
+    private static CompletableFuture<Suggestions> getScrollModeSuggestions(SuggestionsBuilder builder) {
         for (ScrollMode scrollMode : ScrollMode.values()) {
             builder.suggest(scrollMode.id, scrollMode.getDescriptionComponent());
         }
@@ -186,7 +228,7 @@ public class BundlesBeyondCommand {
         return 0;
     }
 
-    private static CompletableFuture<Suggestions> getSlotSizeSuggestions(CommandContext<FabricClientCommandSource> context, SuggestionsBuilder builder) {
+    private static CompletableFuture<Suggestions> getSlotSizeSuggestions(SuggestionsBuilder builder) {
         builder.suggest(24);
         return builder.buildFuture();
     }

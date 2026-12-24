@@ -49,6 +49,11 @@ stonecutter {
             replace("com/mojang/blaze3d/pipeline/RenderPipeline", "com/mojang/renderpearl/api/pipeline/RenderPipeline")
         }
 
+        string(current.parsed >= "26.4") {
+            replace("com/mojang/renderpearl/api/pipeline/RenderPipeline", "net/minecraft/client/gui/GuiPipeline")
+            replace("RenderPipeline ", "GuiPipeline ")
+        }
+
         string(loaderName == "fabric") {
             replace("net.minecraft.commands.CommandSourceStack", "net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource")
             replace("CommandSourceStack", "FabricClientCommandSource")
